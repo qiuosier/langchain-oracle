@@ -388,7 +388,11 @@ class GenericProvider(Provider):
                     "properties": {
                         p_name: {
                             "type": p_def.get("type", "any"),
-                            "description": p_def.get("description", ""),
+                            # Use title when description is empty.
+                            "description": p_def.get("description", "")
+                            or p_def.get("title", ""),
+                            # items is required when type is array
+                            "items": p_def.get("items"),
                         }
                         for p_name, p_def in tool.args.items()
                     },

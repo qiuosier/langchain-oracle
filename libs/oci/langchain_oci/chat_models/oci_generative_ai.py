@@ -346,12 +346,14 @@ class ChatOCIGenAI(BaseChatModel, OCIGenAIBase):
                 If schema is a dict then _DictOrPydantic is a dict.
 
         """  # noqa: E501
-        if kwargs:
-            raise ValueError(f"Unsupported arguments: {kwargs}")
         is_pydantic_schema = OCIUtils.is_pydantic_class(schema)
         if method == "function_calling":
             if schema is None:
                 raise ValueError("Schema must be provided for function_calling method.")
+            if "tool_choice" not in kwargs:
+                # When user uses with_structured_output,
+                # it is almost always requiring the model to make a tool call.
+                kwargs["tool_choice"] = "required"
             llm = self.bind_tools([schema], **kwargs)
             tool_name = getattr(self._provider.convert_to_oci_tool(schema), "name")
             if is_pydantic_schema:
